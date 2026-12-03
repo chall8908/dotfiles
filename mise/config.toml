@@ -8,12 +8,24 @@ usage = "latest"
 uv = "latest"
 gh = "latest"
 kubectl = "latest"
-"gem:rubocop" = "latest"
+aws-cli = "latest"
+
+[tools."http:session-manager-plugin"]
+version = "1.2.896.0"
+url = "https://s3.amazonaws.com/session-manager-downloads/plugin/{{ version }}/ubuntu_64bit/session-manager-plugin.deb"
+postinstall = """
+#!/bin/sh
+
+cd \"$MISE_TOOL_INSTALL_PATH\"
+ar p session-manager-plugin.deb data.tar.gz | tar -xzO usr/local/sessionmanagerplugin/bin/session-manager-plugin > session-manager-plugin
+chmod +x session-manager-plugin
+chmod -x session-manager-plugin.deb
+"""
 
 [env]
 MISE_NODE_COREPACK = true
 MISE_JOBS = "{{ num_cpus() }}"
-GH_TOKEN = { value = "{{ exec(command='[ -n \"$DISPLAY\" ] && gh auth token') }}", tools = true }
+GH_TOKEN = { value = "{{ exec(command='gh auth token') }}", tools = true }
 
 [tool_alias.ruby.versions]
 emacs = '3.4.7'

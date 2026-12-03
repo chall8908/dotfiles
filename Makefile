@@ -154,7 +154,7 @@ targets: $(TARGETS) $(SYSTEM_TARGETS)
 services: $(SERVICES)
 
 # TODO: Install jq
-work: /usr/local/bin/aws /usr/bin/kubectl /usr/bin/docker
+work: /usr/bin/kubectl /usr/bin/docker
 
 fonts: /usr/share/fonts/truetype/firacode/FiraCode-Regular.ttf /usr/share/fonts/truetype/noto/NotoSansSymbols2-Regular.ttf /usr/share/fonts/truetype/noto/NotoColorEmoji.ttf ${DESTDIR}/.local/share/fonts/PowerlineExtraSymbols.otf ${DESTDIR}/.local/share/fonts/Font-Awesome-6-Free-Regular-400.otf
 
@@ -173,17 +173,6 @@ ${DESTDIR}/bin/wally:
 	sudo apt install libusb-1.0-0-dev
 	curl -L "https://configure.ergodox-ez.com/wally/linux" -o $@
 	chmod +x $@
-
-/usr/local/bin/aws: /usr/local/bin/session-manager-plugin
-	curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "/tmp/awscliv2.zip"
-	unzip -d /tmp /tmp/awscliv2.zip
-	sudo /tmp/aws/install
-	rm -r /tmp/aws /tmp/awscliv2.zip
-
-/usr/local/bin/session-manager-plugin:
-	curl "https://s3.amazonaws.com/session-manager-downloads/plugin/latest/ubuntu_64bit/session-manager-plugin.deb" -o "/tmp/session-manager-plugin.deb"
-	sudo apt install --yes /tmp/session-manager-plugin.deb
-	rm /tmp/session-manager-plugin.deb
 
 /etc/apt/keyrings/kubernetes-apt-keyring.gpg:
 	curl -fsSL 'https://pkgs.k8s.io/core:/stable:/v1.28/deb/Release.key' | sudo gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
