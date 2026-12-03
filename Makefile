@@ -27,7 +27,7 @@ CODENAME = $(shell lsb_release -c | awk '{ print $$2 }')
 
 # Locations of symlinks.  Their source files are below
 TARGETS=${DESTDIR}/.emacs.d \
-	${DESTDIR}/.bash_profile \
+	${DESTDIR}/.bashrc \
 	${DESTDIR}/.config/git/config \
 	${DESTDIR}/.config/git/ignore \
 	${DESTDIR}/bin/power_menu \
@@ -77,11 +77,11 @@ SERVICES=${service_path}/emacs.service \
 # These are sub-modules inside this repository
 REMOTES=${srcdir}/bash.d/bash-git-prompt
 
-.PHONY: all install install-desktop uninstall xrdb i3 emacs init clean rustup spotify spotifyd byobu targets services work fonts user keyboard pam  yubikey-setup yubikey-reset mise
+.PHONY: FORCE all install install-desktop uninstall xrdb i3 emacs init clean rustup spotify spotifyd byobu targets services work fonts user keyboard pam  yubikey-setup yubikey-reset mise
 
 # Source files for our symlinks
 ${DESTDIR}/.emacs.d: ${srcdir}/emacs
-${DESTDIR}/.bash_profile: ${srcdir}/bash.d/profile ${srcdir}/bash.d/bash-git-prompt
+${DESTDIR}/.bashrc: ${srcdir}/bash.d/bashrc ${srcdir}/bash.d/bash-git-prompt
 ${DESTDIR}/.config/git/config: ${srcdir}/gitconf/config
 ${DESTDIR}/.config/git/ignore: ${srcdir}/gitconf/ignore
 ${DESTDIR}/bin/git-pretty-history: ${srcdir}/gitconf/git-pretty-history
@@ -114,6 +114,13 @@ ${DESTDIR}/.local/share/fonts/Font-Awesome-6-Free-Regular-400.otf: ${srcdir}/fon
 ${DESTDIR}/.local/share/sounds/camera-shutter.mp3: ${srcdir}/sounds/camera-shutter.mp3
 ${DESTDIR}/.cecli.config.yaml: ${srcdir}/aider/config.yaml
 
+# Check for targets that exists as non-symlinks so that we can force them to be
+# re-created.  This is primarily to handle ~/.bashrc which is usually copied
+# from the user skeleton.
+NOT_SYMLINKS := $(shell for f in $(TARGETS); do [ -L "$$f" ] || echo "$$f"; done)
+$(NOT_SYMLINKS): FORCE
+FORCE:
+
 # System level symlinks
 /etc/X11/xorg.conf.d/touchpad.conf: ${srcdir}/x/touchpad.conf
 /usr/local/bin/i3-grid: ${srcdir}/bin/i3-grid /usr/local/src/i3-grid/i3-grid.py
@@ -129,11 +136,11 @@ $(REMOTES): init
 
 $(TARGETS):
 	mkdir -p ${@D}
-	ln -sf $< $@
+	ln -sfT $< $@
 
 $(SYSTEM_TARGETS):
 	sudo mkdir -p ${@D}
-	sudo ln -sf $< $@
+	sudo ln -sfT $< $@
 
 $(SERVICES):
 	systemctl --user enable $<

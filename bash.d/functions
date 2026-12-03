@@ -1,5 +1,9 @@
 #-*- sh -*- Emacs mode
 
+#
+# Functions intended for use in interactive shells
+#
+
 _update-session-name() {
     # Get the name of the current TMux session and the name of the git repository (if any)
     local session_name="$(tmux list-panes -a -F "#{?#{==:#{pane_tty},$(tty)},#{session_name},}" | grep '.')"
@@ -93,10 +97,4 @@ weather() {
     local locale="$(string_join '+' $@)"
     locale="${locale:-Chicago}"
     curl --compressed "wttr.in/$locale?m"
-}
-
-crypto() {
-    local coin="${1:-ETH}"
-    local range="${2:-4w}"
-    curl -o - "rate.sx/$coin@$range"
 }

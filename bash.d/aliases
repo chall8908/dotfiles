@@ -13,9 +13,29 @@ alias lint="git grep -lz ://standardjs.com | xargs -0 standard --parser babel-es
 # Use bat over cat if it's installed
 # https://github.com/sharkdp/bat
 if command -v batcat > /dev/null; then
-    alias cat='batcat'
+  alias cat='batcat'
 elif command -v bat > /dev/null; then
-    alias cat='bat'
-else
-    echo 'unable to find bat'
+  alias cat='bat'
 fi
+
+# enable color support of ls and also add handy aliases
+if [ -x /usr/bin/dircolors ]; then
+  if [ -r ~/.dircolors ]; then
+    eval "$(dircolors -b ~/.dircolors)"
+  else
+    eval "$(dircolors -b)"
+  fi
+
+  alias ls='ls --color=auto'
+  #alias dir='dir --color=auto'
+  #alias vdir='vdir --color=auto'
+
+  alias grep='grep --color=auto'
+  alias fgrep='fgrep --color=auto'
+  alias egrep='egrep --color=auto'
+fi
+
+alias ll='ls -alF'
+alias la='ls -A'
+alias l='ls -CF'
+

@@ -1,5 +1,10 @@
 #-*- sh -*- Emacs mode
 
+#
+# Utility functions for use during setup and in other scripts
+# Not intended for use in interactive shells
+#
+
 function prepend_to_path() {
     case ":$PATH:" in
         *":$1:"*) :;; # Already on path

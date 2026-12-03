@@ -4,3 +4,7 @@
 if command -v kubectl > /dev/null; then
   source <(kubectl completion bash)
 fi
+
+if [ -d "$HOME/.krew" ]; then
+  append_to_path "$HOME/.krew/bin"
+fi
