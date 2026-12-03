@@ -22,14 +22,12 @@
         agent-shell-session-strategy 'new
         agent-shell-prefer-viewport-interaction t
         agent-shell-mcp-servers
-        `(((name . "context7")
+        `(
+          ((name . "context7")
            (type . "http")
-           (headers . [])
-           (url . "https://mcp.context7.com/mcp/oauth"))
-          ((name . "atlassian")
-           (type . "http")
-           (headers . [])
-           (url . "https://mcp.atlassian.com/v1/mcp"))
+           (headers . (((name . "Authorization")
+                        (value . ,(concat "Bearer " (or (getenv "CONTEXT7_API_KEY") ""))))))
+           (url . "https://mcp.context7.com/mcp"))
           ((name . "aws-knowledge")
            (type . "http")
            (headers . [])
