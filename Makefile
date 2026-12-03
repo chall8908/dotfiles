@@ -42,6 +42,7 @@ TARGETS=${DESTDIR}/.emacs.d \
 	${DESTDIR}/.config/i3/i3-battery-popup \
 	${DESTDIR}/.config/i3/lock.sh \
 	${DESTDIR}/.config/i3/lock.png \
+	${DESTDIR}/.config/i3/wallpaper.jpg \
 	${DESTDIR}/.config/picom.conf \
 	${DESTDIR}/.irbrc \
 	${DESTDIR}/.config/polybar/config \
@@ -95,6 +96,7 @@ ${DESTDIR}/.byobu/keybindings.tmux: ${srcdir}/byobu/keybindings.tmux
 ${DESTDIR}/.config/kitty/kitty.conf: ${srcdir}/kitty/conf
 ${DESTDIR}/.config/i3/config: ${srcdir}/i3/config
 ${DESTDIR}/.config/i3/i3-battery-popup: ${srcdir}/i3/i3-battery-popup
+${DESTDIR}/.config/i3/wallpaper.jpg: ${srcdir}/i3/wallpaper.jpg
 ${DESTDIR}/.config/i3/lock.sh: ${srcdir}/i3/lock.sh
 ${DESTDIR}/.config/i3/lock.png: ${srcdir}/i3/lock.png
 ${DESTDIR}/.config/picom.conf: ${srcdir}/i3/picom.conf
@@ -159,21 +161,20 @@ work: /usr/bin/kubectl /usr/bin/docker
 fonts: /usr/share/fonts/truetype/firacode/FiraCode-Regular.ttf /usr/share/fonts/truetype/noto/NotoSansSymbols2-Regular.ttf /usr/share/fonts/truetype/noto/NotoColorEmoji.ttf ${DESTDIR}/.local/share/fonts/PowerlineExtraSymbols.otf ${DESTDIR}/.local/share/fonts/Font-Awesome-6-Free-Regular-400.otf
 
 # Install things used by terminal-only applications
-install: targets services emacs mise rustup byobu pam /usr/bin/delta /usr/bin/fzf /usr/bin/bat
+install: targets services mise byobu pam /usr/bin/emacs /usr/bin/delta /usr/bin/fzf /usr/bin/bat
 
 # Install everything needed for a working DE
 install-desktop: install i3 /snap/bin/firefox /snap/bin/thunderbird /usr/bin/xdg-open
 
-# Stuff used by i3 and my extensions to it
-i3: /usr/bin/startx /usr/bin/i3-msg /usr/local/bin/i3-grid /usr/bin/i3lock /usr/bin/xss-lock /usr/local/bin/splatmoji /usr/bin/libinput-gestures /usr/bin/rofi /usr/bin/hsetroot /usr/bin/redshift /usr/bin/scrot /usr/bin/polybar /usr/bin/kitty /usr/bin/autorandr /usr/bin/mogrify /usr/bin/picom /usr/bin/dunst fonts
-
+# Install the Wally utility for configuring the Ergodox EZ
 keyboard: ${DESTDIR}/bin/wally
-
 ${DESTDIR}/bin/wally:
 	sudo apt install libusb-1.0-0-dev
 	curl -L "https://configure.ergodox-ez.com/wally/linux" -o $@
 	chmod +x $@
 
+################################################################################
+# Kubernetes installation
 /etc/apt/keyrings/kubernetes-apt-keyring.gpg:
 	curl -fsSL 'https://pkgs.k8s.io/core:/stable:/v1.28/deb/Release.key' | sudo gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
 
@@ -183,7 +184,10 @@ ${DESTDIR}/bin/wally:
 
 /usr/bin/kubectl: /etc/apt/sources.list.d/kubernetes.list
 	sudo apt install --yes kubectl
+################################################################################
 
+################################################################################
+# Docker installation
 /etc/apt/keyrings/docker.gpg:
 	curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo gpg --dearmor -o /etc/apt/keyrings/docker.gpg
 	sudo chmod a+r /etc/apt/keyrings/docker.gpg
@@ -195,6 +199,16 @@ ${DESTDIR}/bin/wally:
 /usr/bin/docker: /etc/apt/sources.list.d/docker.list
 	sudo apt-get install --yes docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 	sudo adduser ${USER} docker
+################################################################################
+
+################################################################################
+# Graphical desktop installation
+# Stuff used by i3 and my extensions to it
+i3: /usr/bin/startx /usr/bin/i3-msg /usr/local/bin/i3-grid /usr/bin/i3lock /usr/bin/xss-lock /usr/local/bin/splatmoji /usr/bin/libinput-gestures /usr/bin/rofi /usr/bin/hsetroot /usr/bin/redshift /usr/bin/scrot /usr/bin/polybar /usr/bin/kitty /usr/bin/autorandr /usr/bin/mogrify /usr/bin/picom /usr/bin/dunst fonts
+
+# Utility targets
+xrdb: ${DESTDIR}/.Xdefaults ${DESTDIR}/.Xresources
+	xrdb -merge -I${HOME} $^
 
 /usr/bin/xdg-open:
 	sudo apt install --yes xdg-utils
@@ -260,9 +274,6 @@ ${DESTDIR}/bin/wally:
 /usr/bin/mogrify:
 	sudo apt install --yes imagemagick
 
-/usr/bin/unzip:
-	sudo apt install --yes unzip
-
 /usr/bin/polybar: fonts /var/log/polybar
 	sudo apt install --yes polybar
 
@@ -289,40 +300,42 @@ ${DESTDIR}/bin/wally:
 	sudo chmod g+w /usr/local/src/libinput-gestures
 	git clone https://github.com/bulletmark/libinput-gestures.git /usr/local/src/libinput-gestures
 
-byobu: /usr/bin/byobu ${DESTDIR}/.byobu/.tmux.conf ${DESTDIR}/.byobu/keybindings.tmux
-
-/usr/bin/byobu:
-	sudo apt install --yes byobu
-
-/usr/bin/bat:
-	sudo apt install --yes bat
-
-/usr/bin/fzf:
-	sudo apt install --yes fzf
-
-/usr/bin/delta:
-	sudo dpkg -i ${srcdir}/gitconf/git-delta_0.16.5_amd64.deb
-
 /usr/bin/redshift:
 	sudo apt install --yes redshift
-
-${HOME}/.ssh/authorized_keys: /usr/bin/pkcs11-tool
-	ssh-keygen -D /usr/lib/${PLATFORM}-linux-gnu/opensc-pkcs11.so >> $@
-
-/usr/lib/${PLATFORM}-linux-gnu/security/libpam-p11.so:
-	sudo apt install --yes libpam-p11
-
-/usr/bin/pkcs11-tool:
-	sudo apt install --yes opensc
-
-/usr/bin/yubico-piv-tool:
-	sudo atp install --yes ykcs11
 
 /usr/bin/picom: ${DESTDIR}/.config/picom.conf
 	sudo apt install --yes picom
 
 /usr/bin/dunst: ${DESTDIR}/.config/dunst/dunstrc
 	sudo apt install --yes dunst
+################################################################################
+
+byobu: /usr/bin/byobu ${DESTDIR}/.byobu/.tmux.conf ${DESTDIR}/.byobu/keybindings.tmux
+/usr/bin/byobu:
+	sudo apt install --yes byobu
+
+/usr/bin/bat:
+	sudo apt install --yes bat
+
+/usr/bin/delta:
+	sudo dpkg -i ${srcdir}/gitconf/git-delta_0.16.5_amd64.deb
+
+/usr/bin/fzf:
+	sudo apt install --yes fzf
+
+/usr/bin/unzip:
+	sudo apt install --yes unzip
+
+/usr/bin/emacs: ${DESTDIR}/.emacs.d /usr/bin/xclip
+	sudo apt install emacs-lucid
+
+/usr/bin/xclip:
+	sudo apt install --yes xclip
+
+################################################################################
+# Yubikey/PAM setup
+pam: ${HOME}/.ssh/authorized_keys /usr/share/pam-configs/yubikey /usr/bin/pkcs11-tool /usr/bin/yubico-piv-tool
+	sudo pam-auth-update --enable yubikey
 
 yubikey-setup: /usr/bin/pkcs11-tool /usr/bin/yubico-piv-tool
 # Create Authentication Key
@@ -336,12 +349,21 @@ yubikey-reset: /usr/bin/yubico-piv-tool
 	rm ${HOME}/.ssh/authorized_keys
 	$(MAKE) ${HOME}/.ssh/authorized_keys
 
-pam: ${HOME}/.ssh/authorized_keys /usr/share/pam-configs/yubikey /usr/bin/pkcs11-tool /usr/bin/yubico-piv-tool
-	sudo pam-auth-update --enable yubikey
+${HOME}/.ssh/authorized_keys: /usr/bin/pkcs11-tool
+	ssh-keygen -D /usr/lib/${PLATFORM}-linux-gnu/opensc-pkcs11.so >> $@
 
-# TODO: Unistall for emacs
-emacs: /usr/bin/emacs
+/usr/lib/${PLATFORM}-linux-gnu/security/libpam-p11.so:
+	sudo apt install --yes libpam-p11
 
+/usr/bin/pkcs11-tool:
+	sudo apt install --yes opensc
+
+/usr/bin/yubico-piv-tool:
+	sudo atp install --yes ykcs11
+################################################################################
+
+################################################################################
+# Mise installation
 mise: /usr/bin/mise ${DESTDIR}/.config/mise/config.toml ${HOME}/.local/share/bash-completion/completions/mise
 
 ${HOME}/.local/share/bash-completion/completions/mise:
@@ -358,16 +380,7 @@ ${HOME}/.local/share/bash-completion/completions/mise:
 
 /usr/bin/mise: /etc/apt/keyrings/mise-archive-keyring.gpg /etc/apt/sources.list.d/mise.list
 	sudo apt install --yes mise
-
-rustup: ${HOME}/.cargo/bin/rustup
-	mkdir -p ${HOME}/.local/share/bash-completion/completions/
-	${HOME}/.cargo/bin/rustup completions bash > ${HOME}/.local/share/bash-completion/completions/rustup
-
-spotify: spotifyd ${DESTDIR}/bin/spotify-tui
-
-spotifyd: ${DESTDIR}/bin/spotifyd ${DESTDIR}/.config/systemd/user/spotifyd.service
-	sudo apt install --yes libsecret-tools
-	systemctl --user enable spotifyd.service
+################################################################################
 
 # Cleanup
 uninstall: clean
@@ -379,16 +392,3 @@ uninstall: clean
 	rm $(TARGETS)
 	sudo apt remove -y libsecret-tools
 	sudo apt autoremove -y
-
-# Utility targets
-xrdb: ${DESTDIR}/.Xdefaults ${DESTDIR}/.Xresources
-	xrdb -merge -I${HOME} $^
-
-/usr/bin/emacs: ${DESTDIR}/.emacs.d /usr/bin/xclip
-	sudo apt install emacs-lucid
-
-/usr/bin/xclip:
-	sudo apt install --yes xclip
-
-${HOME}/.cargo/bin/rustup:
-	curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
